@@ -393,7 +393,10 @@ export function createEngine(
       if (!document.hidden && visible && !busy() && !reduced.matches) {
         const ahead = Math.abs(now.gazeX) < 0.3 && Math.abs(now.gazeY) < 0.35;
         if (touch.matches && !pointer && Math.random() < 0.4) {
-          glance = { x: Math.random() < 0.7 ? -0.7 : 0.6, y: Math.random() * 0.9 - 0.2 };
+          // Mostly towards the text, whichever side of it he stands on.
+          const [him, text] = [anchor, content].map((e) => e.getBoundingClientRect());
+          const inward = him.left + him.width / 2 < text.left + text.width / 2 ? 1 : -1;
+          glance = { x: inward * (Math.random() < 0.7 ? 0.7 : -0.6), y: Math.random() * 0.9 - 0.2 };
           wake();
           later(1100, () => {
             glance = null;

@@ -145,12 +145,14 @@ export function App() {
       </Group>
 
       <footer data-block>
-        {profile.credit.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
+        <div>
+          {profile.credit.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
         <div className="footer__place">
-          <span>{profile.location}</span>
           <Clock />
+          <p>{profile.location}</p>
         </div>
       </footer>
     </main>
