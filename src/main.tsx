@@ -1,12 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
-import './styles/global.css';
+import '@fontsource-variable/hanken-grotesk';
+import './styles.css';
+import { App } from './App';
 
-const container = document.getElementById('root');
-if (!container) throw new Error('Root element #root was not found.');
-
-createRoot(container).render(
+createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,

@@ -1,0 +1,126 @@
+:root {
+  --ground: #fdfdfc;
+  --ink: #131313;
+  --mid: #454543;
+  --soft: #6f6f6d;
+  --faint: #949492;
+  --line: #d9d9d6;
+  /* The spring from disclosure.ts, for CSS transitions of 450ms. */
+  --spring: linear(0, 0.097, 0.282, 0.466, 0.619, 0.736, 0.821, 0.881, 0.921, 0.949, 0.967, 0.979, 0.986, 0.991, 0.995, 0.997, 0.998, 0.999, 1);
+  color-scheme: only light;
+  /* Rows change the page height; the scrollbar must not nudge it sideways. */
+  scrollbar-gutter: stable;
+  overflow-anchor: none;
+  font: 460 93.75%/1.375rem 'Hanken Grotesk Variable', system-ui, sans-serif;
+  letter-spacing: -0.006em;
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-contrast: more) {
+  :root { --mid: var(--ink); --soft: var(--ink); --faint: var(--ink); --line: var(--ink); }
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+/* One size and tone for the whole page; only the name is a step up. */
+body { font-size: 0.9333rem; line-height: 1.3333rem; color: var(--mid); }
+h1, h2 { font: inherit; }
+button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+::selection { color: var(--ground); background: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
+
+main { width: min(100% - 3rem, 37.5rem); margin: 0 auto; padding: 4rem 0 3rem; }
+
+/* Name and portrait, resting on the rule */
+header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2rem; border-bottom: 1px solid var(--line); }
+h1 { padding-bottom: 9px; font-size: 1.0667rem; line-height: 1.4667rem; font-weight: 560; color: var(--ink); }
+
+/* The portrait. The canvas is larger than the button, leaving room to wave, and is
+   sized in memoji/engine.ts. Its bottom edge is the rule, so whatever sinks below
+   is hidden. The margin leaves room for the raised hand and for what he says. */
+.memoji { position: relative; flex: none; width: 56px; height: 74px; margin-right: 104px; }
+.memoji canvas { position: absolute; bottom: 0; pointer-events: none; opacity: 0; }
+.memoji[data-ready] canvas { opacity: 1; transition: opacity 700ms cubic-bezier(0.33, 0, 0.2, 1); }
+/* What he says, level with the middle of him. It is part of the button, so it can
+   be tapped too. */
+.memoji__words { position: absolute; left: calc(100% + 14px); top: 50%; color: var(--soft); white-space: nowrap; opacity: 0; translate: -8px -50%; pointer-events: none; transition: opacity 90ms ease, translate 90ms ease; }
+.memoji__words[data-shown='true'] { opacity: 1; translate: 0 -50%; pointer-events: auto; transition: opacity 160ms ease, translate 450ms var(--spring); }
+.memoji__words[data-clear='true'] { left: calc(100% + 54px); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Arrival, once: the name, then each section, a beat apart. */
+@keyframes arrive { from { opacity: 0; translate: 0 10px; } }
+h1, .group, footer { animation: arrive 450ms var(--spring) backwards; }
+.group:nth-of-type(1) { animation-delay: 25ms; }
+.group:nth-of-type(2) { animation-delay: 45ms; }
+.group:nth-of-type(3) { animation-delay: 65ms; }
+.group:nth-of-type(4) { animation-delay: 85ms; }
+.group:nth-of-type(5) { animation-delay: 105ms; }
+.group:nth-of-type(6) { animation-delay: 125ms; }
+.group:nth-of-type(n + 7), footer { animation-delay: 145ms; }
+
+/* The index */
+.group { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); margin-bottom: 1.5rem; }
+h2 { color: var(--soft); padding: 3px 0; }
+.row { display: flex; align-items: baseline; width: 100%; padding: 3px 0; }
+.row__note, .row__comma, .row__aside { color: var(--soft); }
+.row__name { font-weight: 560; }
+.row__aside { margin-left: auto; padding-left: 1rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.row__plus { flex: none; width: 9px; height: 9px; margin-left: 8px; fill: none; stroke: var(--soft); stroke-width: 1.2; transition: transform 450ms var(--spring); }
+[aria-expanded='true'] .row__plus { transform: rotate(45deg); }
+.row__note, .row__aside { transition: color 150ms ease; }
+button.row:active .row__text, a.row:active .row__text { opacity: 0.6; }
+.intro { padding: 3px 0; max-width: 29rem; text-wrap: pretty; }
+.fold__links a { color: var(--mid); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: text-decoration-color 150ms ease; }
+
+.leaves { width: 8px; height: 8px; margin-left: 5px; fill: none; stroke: var(--soft); stroke-width: 1.2; transition: transform 150ms ease, stroke 150ms ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover .leaves { stroke: currentColor; transform: translate(1px, -1px); }
+  button.row:hover .row__note, a.row:hover .row__note, button.row:hover .row__aside { color: var(--mid); }
+  .fold__links a:hover { text-decoration-color: currentColor; }
+}
+
+footer { margin-top: 4rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.footer__place { display: flex; justify-content: space-between; margin-top: 0.75rem; }
+
+/* Details open in place. disclosure.ts does the moving; this is the two ends of it. */
+.fold { height: 0; overflow: hidden; }
+.fold[data-open='true'] { height: auto; overflow: visible; }
+.fold[data-moving] { overflow: visible; }
+.fold__body { display: grid; gap: 0.625rem; max-width: 29rem; padding: 0.375rem 0 1.125rem; text-wrap: pretty; }
+.fold__body > * { opacity: 0; translate: 0 -8px; transition: opacity 120ms ease, translate 450ms var(--spring); }
+.fold[data-open='true'] .fold__body > * { opacity: 1; translate: none; transition-duration: 220ms, 450ms; }
+.fold__tags { color: var(--soft); }
+.fold__links { display: flex; gap: 1.25rem; padding-bottom: 3px; }
+.portrait { display: block; width: 9.5rem; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; margin-bottom: 0.25rem; }
+
+@media (max-width: 36rem) {
+  /* As much room for his words as the name can spare. */
+  .memoji { margin-right: clamp(80px, 100vw - 240px, 104px); }
+  .memoji__words { left: calc(100% + 10px); }
+  main { padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+  .group { display: block; margin-bottom: 1.75rem; }
+  h2 { padding-bottom: 0.375rem; }
+  .row { padding: 5px 0; min-height: 44px; }
+  .row__name, .row__note { display: block; }
+  .row__comma { display: none; }
+  .row__note { overflow-wrap: anywhere; }
+  .row__note::first-letter { text-transform: uppercase; }
+  a .row__note::first-letter, .row__note[data-cased]::first-letter { text-transform: none; }
+  .intro { padding-bottom: 0.5rem; }
+  .row__plus { order: 1; margin-left: 10px; }
+  .row__text + .row__plus:last-child { margin-left: auto; }
+  .fold__links a { padding-block: 0.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold .fold__body > * { translate: none; }
+  .memoji__words { translate: 0 -50%; }
+  .group, footer, h1 { animation: none; }
+  .row__plus, .leaves { transition: none; }
+}
