@@ -40,6 +40,8 @@ const HIDES_AT = 8;
 type Step = {
   clip: ClipName;
   reverse?: boolean;
+  /** Skip this much of the start, in ms. */
+  from?: number;
   /** Stay on the final frame for this long. */
   hold?: number;
   onStart?: () => void;
@@ -272,7 +274,7 @@ export function createEngine(
         waiting = false;
         dissolve();
         glance = null;
-        const start = performance.now();
+        const start = performance.now() - (reduced.matches ? 0 : (step.from ?? 0));
         const length = reduced.matches ? 1300 : lengthOf(step.clip);
         playing = { step, image, start, end: start + length + (step.hold ?? 0) };
         step.onStart?.();
@@ -288,6 +290,11 @@ export function createEngine(
     playing.end = Math.max(playing.end, performance.now() + ms);
     return true;
   };
+
+  const turnedAway = () =>
+    playing?.step.clip === 'annoyed' &&
+    !playing.step.reverse &&
+    performance.now() - playing.start > lengthOf('annoyed') * 0.8;
 
   const shake = () => (shakeUntil = performance.now() + 900);
 
@@ -367,9 +374,12 @@ export function createEngine(
     } else if (count >= ANGRY_AT) {
       say('Bharath is angry');
       speak('stop it!');
-      shake();
-      if (!linger('angry', 1700)) {
-        play([{ clip: 'angry', hold: 1500, onStart: shake }, { clip: 'calm', onStart: () => speak('') }], settle);
+      if (linger('angry', 1700)) shake();
+      else {
+        // The clip opens turned away, where being annoyed leaves him. From anywhere
+        // else he is facing forward already, so it starts once he has come round.
+        const from = turnedAway() ? 0 : CLIPS.angry.front;
+        play([{ clip: 'angry', from, hold: 900 }, { clip: 'calm', onStart: () => speak('') }], settle);
       }
     } else if (count >= ANNOYED_AT) {
       say('Bharath is getting annoyed');

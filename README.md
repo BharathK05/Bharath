@@ -9,10 +9,9 @@ Bharath K's portfolio. Vite, React, TypeScript.
 ## The portrait
 
 `src/memoji` plays frames that `tools/build_memoji.py` makes from the pictures and
-videos in `Desktop/memoji-3d`. To add a missing video, save it there as
-`annoyed.mp4`, `angry.mp4` or `calm.mp4` and run:
+videos in `Desktop/memoji-3d`. To change a reaction, replace its video there and run:
 
     pip install opencv-python numpy scipy pillow
     python tools/build_memoji.py
 
-Until then those three moods are morphed from `annoyed.png` and `angry.png`.
+`CUTS` at the top of the script says which part of each video is used.

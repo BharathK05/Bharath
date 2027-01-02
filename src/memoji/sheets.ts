@@ -6,7 +6,8 @@ import data from './sheets.json';
  */
 
 type Sheet = { columns: number; w: number; h: number; x: number; y: number };
-type Clip = Sheet & { times: number[]; peak: number };
+/** `front` is when a clip that starts turned away has come round to face forward. */
+type Clip = Sheet & { times: number[]; peak: number; front: number };
 export type ClipName = keyof typeof data.clips;
 
 export const ART = { width: data.art[0], height: data.art[1] };
@@ -14,7 +15,7 @@ export const ART = { width: data.art[0], height: data.art[1] };
 /** How much faster than built the clips play. */
 const PACE = 1.35;
 export const CLIPS = Object.fromEntries(
-  Object.entries(data.clips).map(([name, clip]) => [name, { ...clip, times: clip.times.map((t) => t / PACE) }]),
+  Object.entries(data.clips).map(([name, clip]) => [name, { ...clip, times: clip.times.map((t) => t / PACE), front: clip.front / PACE }]),
 ) as Record<ClipName, Clip>;
 const [COLUMNS, ROWS] = data.grid;
 

@@ -5,8 +5,8 @@
 
 Everything is measured in the pixels of reference.png (331 x 439), the original
 portrait. The look-*.png pictures become a grid of head turns; each video
-becomes a strip of cut-out frames. annoyed, angry and calm are stood in for by
-the still pictures until annoyed.mp4, angry.mp4 and calm.mp4 are in the folder.
+becomes a strip of cut-out frames. If annoyed.mp4, angry.mp4 or calm.mp4 is
+missing, the still pictures stand in for it.
 """
 import json
 import sys
@@ -29,6 +29,9 @@ COLUMNS, ROWS = 17, 7
 
 # Which part of each video to use, in frames, how fast to play it, and the
 # frame that shows the expression best. Higher `detail` keeps fewer frames.
+# `level` is a frame where he faces forward with his normal colour, for lining up
+# (the first, if not given), and `front` is where a clip that starts turned away
+# has come round to face forward.
 # Videos not listed are trimmed by motion.
 CUTS = {
     "wave": dict(start=22, end=150, speed=1.6, peak=74, detail=1.1),
@@ -36,6 +39,10 @@ CUTS = {
     "laugh": dict(start=24, end=196, speed=2.2, peak=102, detail=2.6),
     "gasp": dict(start=18, end=100, speed=1.5, peak=40, hurry=(50, 70)),
     "blink": dict(video="gasp", start=125, end=141, speed=1.7, peak=132),
+    # He frowns, then turns away; the next clip starts turned away and snaps back.
+    "annoyed": dict(start=48, end=174, speed=2.0, peak=118, hurry=(72, 101), detail=2.2),
+    "angry": dict(start=18, end=138, speed=1.9, peak=92, detail=2.2, front=38, level=43),
+    "calm": dict(start=18, end=132, speed=1.9, peak=132, hurry=(62, 119), detail=2, level=239),
 }
 
 
@@ -322,7 +329,8 @@ def align(first, neutral):
 def clip(name, neutral, only_first=False):
     cut = CUTS.get(name, {})
     video = list(read_video(SOURCE / f"{cut.get('video', name)}.mp4"))
-    score, s, (x, y) = align(video[0], neutral)
+    level = video[cut.get("level", 0)]
+    score, s, (x, y) = align(level, neutral)
     small = [cv2.resize(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY), (320, 180), interpolation=cv2.INTER_AREA).astype(np.float32) for f in video]
     motion = np.array([0] + [np.abs(b - a).mean() for a, b in zip(small, small[1:])])
     if "start" not in cut:
@@ -348,14 +356,15 @@ def clip(name, neutral, only_first=False):
 
     # Nudge the video's colours to the pictures', judged on the cheeks and nose.
     box = np.s_[round((225 - TOP) * SCALE) : round((270 - TOP) * SCALE), round((95 - LEFT) * SCALE) : round((237 - LEFT) * SCALE)]
-    mine = stage(video[0])[box][..., :3].reshape(-1, 3).mean(0)
+    mine = stage(level)[box][..., :3].reshape(-1, 3).mean(0)
     theirs = neutral[round(225 * 1.5) : round(270 * 1.5), round(95 * 1.5) : round(237 * 1.5), :3].reshape(-1, 3).mean(0)
     gain = np.append((theirs / mine).clip(0.85, 1.18), 1)
     if only_first:
-        return np.minimum(stage(video[0]) * gain, 255)
+        return np.minimum(stage(level) * gain, 255)
     print(f"{name}: match {score:.3f}, frames {cut['start']}-{cut['end']}, kept {len(keep)}, {times[-1]} ms, colour {gain[:3].round(2)}")
     peak = min(range(len(keep)), key=lambda k: abs(keep[k] - cut.get("peak", cut["end"])))
-    return [np.minimum(stage(video[i]) * gain, 255) for i in keep], times, peak
+    front = next((t for i, t in zip(keep, times) if i >= cut.get("front", 0)), 0)
+    return [np.minimum(stage(video[i]) * gain, 255) for i in keep], times, peak, front
 
 
 def stand_in(first, last, body, count, ms):
@@ -363,7 +372,7 @@ def stand_in(first, last, body, count, ms):
     ease = lambda t: t * t * (3 - 2 * t)
     steps = [ease(i / (count - 1)) for i in range(count)]
     art = [first if t == 0 else last if t == 1 else blend(first, last, t, 14, swift=True) for t in steps]
-    return [seat(p, body) for p in art], [round(i / (count - 1) * ms) for i in range(count)], count - 1
+    return [seat(p, body) for p in art], [round(i / (count - 1) * ms) for i in range(count)], count - 1, 0
 
 
 # -------------------------------------------------------------------- output
@@ -415,10 +424,10 @@ def main():
     for name in ("wave", "wink", "laugh", "gasp", "blink", "annoyed", "angry", "calm"):
         if name in spare and not (SOURCE / f"{name}.mp4").exists():
             print(f"{name}: no {name}.mp4 yet, using the still pictures")
-            images, times, peak = stand_in(*spare[name])
+            images, times, peak, front = stand_in(*spare[name])
         else:
-            images, times, peak = wave if name == "wave" else clip(name, neutral)
-        clips[name] = dict(**save(name, images, 12), times=times, peak=peak)
+            images, times, peak, front = wave if name == "wave" else clip(name, neutral)
+        clips[name] = dict(**save(name, images, 12), times=times, peak=peak, front=front)
 
     manifest = dict(
         scale=SCALE, gap=GAP, art=[ART_W, ART_H], grid=[COLUMNS, ROWS], **sheets, clips=clips

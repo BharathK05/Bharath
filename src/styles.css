@@ -100,12 +100,12 @@ footer { display: flex; justify-content: space-between; gap: 0.5rem; margin-top:
 .portrait { display: block; width: 9.5rem; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; margin-bottom: 0.25rem; }
 
 @media (max-width: 36rem) {
-  /* He stands on the left, with his words beside him and the name at the far end. */
-  header { flex-direction: row-reverse; }
+  /* Name, then his words, then him. The margin keeps his raised hand on the screen. */
+  .memoji { margin-right: 30px; }
+  .memoji__words, .memoji__words[data-clear='true'] { left: auto; right: calc(100% + 15px); }
+  .memoji__words:not([data-shown='true']) { translate: 8px -50%; }
   /* Keeps both sides of the footer to two even rows on the narrowest phones. */
   footer { font-size: clamp(12px, 3.9vw, 0.9333rem); }
-  .memoji { margin-right: 0; }
-  .memoji__words { left: calc(100% + 10px); }
   main { padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
   .group { display: block; margin-bottom: 1.75rem; }
   h2 { padding-bottom: 0.375rem; }
@@ -121,8 +121,8 @@ footer { display: flex; justify-content: space-between; gap: 0.5rem; margin-top:
   .fold__links a { padding-block: 0.6rem; }
 }
 
-/* On the narrowest phones his longest words would touch the name. */
-@media (max-width: 340px) {
+/* On narrow phones his longest words reach over the name, so they sit a little higher. */
+@media (max-width: 380px) {
   .memoji__words { top: 38%; }
 }
 
